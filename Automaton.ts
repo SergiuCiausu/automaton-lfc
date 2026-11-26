@@ -58,10 +58,25 @@ class Automaton {
         return this.finalStates.includes(current);
     }
 
+    passesThrough(word: string, state: string): boolean {
+        let current = this.initialState;
+        if (current === state)
+            return true;
+        for (const ch of word) {
+            const tr = this.trList.findTransition(current, ch);
+            if (tr === null)
+                return false;
+            current = tr.getStEnd();
+            if (current === state)
+                return true;
+        }
+        return false;
+    }
+
     displayDFA(): void {
-        console.log("Initial state: " + this.initialState);
-        console.log("Final states: " + this.finalStates.join(", "));
-        console.log("Transitions:");
+        console.log("Stare initiala: " + this.initialState);
+        console.log("Stare finala: " + this.finalStates.join(", "));
+        console.log("Tranzitii:");
         for (const tr of this.trList.getList()) {
             console.log(`  delta(${tr.getStStart()}, ${tr.getSymbol()}) = ${tr.getStEnd()}`);
         }
@@ -73,12 +88,19 @@ function main(): void {
     a.displayDFA();
 
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-    rl.setPrompt("Word: ");
-    rl.prompt();
-    rl.on("line", (line: string) => {
-        console.log(a.analyze(line.trim()) ? "Accepted" : "Rejected");
-        rl.prompt();
-    });
+    const ask = (): void => {
+        rl.question("Cuvant: ", (wordLine: string) => {
+            const word = wordLine.trim();
+            rl.question("Stare: ", (stateLine: string) => {
+                const state = stateLine.trim();
+                console.log(a.passesThrough(word, state)
+                    ? `Cuvantul trece prin starea ${state}`
+                    : `Cuvantul nu trece prin starea ${state}`);
+                ask();
+            });
+        });
+    };
+    ask();
 }
 
 main();
